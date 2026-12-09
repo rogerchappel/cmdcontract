@@ -52,6 +52,11 @@ for (const binEntry of binEntries) {
   requiredFiles.add(binEntry.replace(/^\.\//, ""));
 }
 
+const expectedContract = "examples/contracts/happy.yaml";
+if (!packedFiles.has(expectedContract)) {
+  requiredFiles.add(expectedContract);
+}
+
 const missing = [...requiredFiles].filter((file) => !packedFiles.has(file));
 
 if (missing.length > 0) {
