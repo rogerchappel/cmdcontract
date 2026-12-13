@@ -93,7 +93,15 @@ function execute(command: string, cwd: string, env: Record<string, string> | und
     let stdout = '';
     let stderr = '';
     let timedOut = false;
+    let settled = false;
     let escalationTimer: NodeJS.Timeout | undefined;
+    const settle = (result: ExecutionResult): void => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (escalationTimer) clearTimeout(escalationTimer);
+      resolve(result);
+    };
     const timer = setTimeout(() => {
       timedOut = true;
       stderr += `\ncmdcontract: command timed out after ${timeoutMs}ms`;
@@ -106,15 +114,11 @@ function execute(command: string, cwd: string, env: Record<string, string> | und
     child.stdout?.on('data', (chunk) => (stdout += chunk));
     child.stderr?.on('data', (chunk) => (stderr += chunk));
     child.on('error', (error) => {
-      clearTimeout(timer);
-      if (escalationTimer) clearTimeout(escalationTimer);
       stderr += `cmdcontract: failed to start command: ${error.message}`;
-      resolve({ exitCode: null, stdout, stderr, timedOut });
+      settle({ exitCode: null, stdout, stderr, timedOut });
     });
     child.on('close', (code) => {
-      clearTimeout(timer);
-      if (escalationTimer) clearTimeout(escalationTimer);
-      resolve({ exitCode: code, stdout, stderr, timedOut });
+      settle({ exitCode: code, stdout, stderr, timedOut });
     });
   });
 }
