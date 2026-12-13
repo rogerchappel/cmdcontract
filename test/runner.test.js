@@ -19,6 +19,17 @@ test('runContractFile records diagnostics for expectation failures', async () =>
   assert.match(summary.results[0].diagnostics.join('\n'), /expected exit 0, got 2/);
 });
 
+test('runContractFile preserves spawn error result when child subsequently closes', async () => {
+  const preload = path.join(root, 'test/fixtures/spawn-error-preload.cjs');
+  const config = path.join(root, 'test/fixtures/spawn-error.yaml');
+  const child = spawnSync(process.execPath, ['--import', preload, 'dist/cli.js', 'run', config, '--format', 'json'], { encoding: 'utf8' });
+  assert.equal(child.status, 1);
+  const summary = JSON.parse(child.stdout);
+  assert.equal(summary.failed, 1);
+  assert.equal(summary.results[0].exitCode, null);
+  assert.match(summary.results[0].stderr, /failed to start command: controlled spawn failure/);
+});
+
 test('runContractFile reports command spawn errors without an uncaught exception', async () => {
   const preload = path.join(root, 'test/fixtures/spawn-error-preload.cjs');
   const config = path.join(root, 'test/fixtures/spawn-error.yaml');
