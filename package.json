@@ -27,12 +27,13 @@
     "clean": "node -e \"const fs=require('node:fs');const path=require('node:path');const root=path.resolve(path.dirname(process.env.npm_package_json));const target=path.resolve(root,'dist');if(path.dirname(target)!==root)throw new Error('Refusing to clean outside package root');fs.rmSync(target,{recursive:true,force:true})\"",
     "build": "npm run clean && tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build && node --test test/*.test.js",
+    "test": "node --test test/*.test.js",
     "smoke": "npm run build && node dist/cli.js run examples/contracts/happy.yaml --format tap && node dist/cli.js init --from examples/README-fixture.md --out .cmdcontract/smoke-readme.yaml && node dist/cli.js report examples/results/sample-results.json --format markdown",
     "package:smoke": "npm run build && node scripts/package-smoke.mjs",
     "release:contract": "GITHUB_REF_NAME=v$npm_package_version node scripts/check-release-tag.mjs",
     "release:check": "npm run check && npm test && npm run smoke && npm run package:smoke && npm run release:contract",
-    "check:node-support": "node scripts/check-node-support.mjs"
+    "check:node-support": "node scripts/check-node-support.mjs",
+    "test:build": "npm run build && npm test"
   },
   "keywords": [
     "cli",
